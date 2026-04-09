@@ -1,139 +1,260 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Focus Music</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-    }
+<meta charset="UTF-8">
+<title>Focus Music</title>
 
-    h1 {
-      margin-bottom: 5px;
-    }
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
 
-    p {
-      color: #94a3b8;
-      margin-bottom: 20px;
-    }
+<style>
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #0f172a, #020617);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
 
-    .player {
-      background: rgba(255,255,255,0.05);
-      padding: 30px;
-      border-radius: 20px;
-      text-align: center;
-      width: 300px;
-      box-shadow: 0 0 20px rgba(0,0,0,0.5);
-    }
+.container {
+  width: 350px;
+  text-align: center;
+}
 
-    button {
-      background: #3b82f6;
-      border: none;
-      color: white;
-      padding: 12px 20px;
-      margin: 5px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 16px;
-    }
+h1 {
+  margin-bottom: 5px;
+}
 
-    button:hover {
-      background: #2563eb;
-    }
+p {
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
 
-    .timer {
-      margin-top: 20px;
-      font-size: 28px;
-    }
+.card {
+  background: rgba(255,255,255,0.05);
+  padding: 25px;
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
 
-    .playlist {
-      margin-top: 20px;
-    }
+button {
+  background: #3b82f6;
+  border: none;
+  padding: 10px;
+  margin: 5px;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
 
-    select {
-      padding: 8px;
-      border-radius: 8px;
-      border: none;
-    }
-  </style>
+button:hover {
+  background: #2563eb;
+}
+
+.big-btn {
+  width: 100%;
+  font-size: 16px;
+}
+
+.timer {
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+select, input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+.section {
+  margin-top: 15px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.external-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.external-buttons button {
+  background: #1e293b;
+  border: 1px solid #3b82f6;
+}
+
+.external-buttons button:hover {
+  background: #3b82f6;
+}
+</style>
 </head>
+
 <body>
 
-  <h1>🎧 Focus Music</h1>
-  <p>Distraction-free music for deep work</p>
+<div class="container">
 
-  <div class="player">
-    <button onclick="playPause()">▶ Play</button>
+<h1>Focus Music</h1>
+<p>Distraction-free audio for deep work</p>
 
-    <div class="timer" id="timer">25:00</div>
+<div class="card">
 
-    <div>
-      <button onclick="startTimer()">Start</button>
-      <button onclick="resetTimer()">Reset</button>
-    </div>
+<button class="big-btn" onclick="playPause()">Play / Pause</button>
 
-    <div class="playlist">
-      <select id="playlist">
-        <option>Lo-fi Focus</option>
-        <option>Ambient</option>
-        <option>White Noise</option>
-      </select>
-    </div>
-  </div>
+<div class="timer" id="timer">25:00</div>
 
-  <audio id="audio" src=""></audio>
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
 
-  <script>
-    let isPlaying = false;
-    const audio = document.getElementById("audio");
+<div class="section">
+<label>Playlist</label>
+<select id="playlist" onchange="changePlaylist()">
+<option value="lofi">Lo-fi</option>
+<option value="ambient">Ambient</option>
+<option value="white">White Noise</option>
+</select>
+</div>
 
-    function playPause() {
-      if (!isPlaying) {
-        audio.src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
-        audio.play();
-        isPlaying = true;
-      } else {
-        audio.pause();
-        isPlaying = false;
-      }
-    }
+<div class="section">
+<label>Custom Audio</label>
+<input type="file" accept="audio/*" onchange="loadCustomAudio(event)">
+</div>
 
-    let time = 1500;
-    let interval;
+<div class="section">
+<label>Volume</label>
+<input type="range" min="0" max="1" step="0.01" onchange="setVolume(this.value)">
+</div>
 
-    function updateDisplay() {
-      let minutes = Math.floor(time / 60);
-      let seconds = time % 60;
-      document.getElementById("timer").innerText =
-        `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
-    }
+<div class="section">
+<label>Focus Time (minutes)</label>
+<input type="number" id="focusTime" value="25">
 
-    function startTimer() {
-      clearInterval(interval);
-      interval = setInterval(() => {
-        if (time > 0) {
-          time--;
-          updateDisplay();
-        }
-      }, 1000);
-    }
+<label>Break Time (minutes)</label>
+<input type="number" id="breakTime" value="5">
+</div>
 
-    function resetTimer() {
-      clearInterval(interval);
-      time = 1500;
+<div class="section">
+<label>External Audio Sources</label>
+
+<div class="external-buttons">
+<button onclick="openYouTube()">YouTube Focus Playlist</button>
+<button onclick="openSpotify()">Spotify Focus Playlist</button>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const audio = document.getElementById("audio");
+
+const playlists = {
+  lofi: [
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+  ],
+  ambient: [
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+  ],
+  white: [
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+  ]
+};
+
+let currentList = playlists.lofi;
+let currentTrack = 0;
+let isPlaying = false;
+
+function playPause() {
+  if (!isPlaying) {
+    audio.src = currentList[currentTrack];
+    audio.play();
+    isPlaying = true;
+  } else {
+    audio.pause();
+    isPlaying = false;
+  }
+}
+
+function changePlaylist() {
+  const val = document.getElementById("playlist").value;
+  currentList = playlists[val];
+  currentTrack = 0;
+  audio.src = currentList[currentTrack];
+  audio.play();
+  isPlaying = true;
+}
+
+function loadCustomAudio(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const url = URL.createObjectURL(file);
+    audio.src = url;
+    audio.play();
+    isPlaying = true;
+  }
+}
+
+function setVolume(val) {
+  audio.volume = val;
+}
+
+// External integrations (safe)
+function openYouTube() {
+  audio.pause();
+  window.open("https://www.youtube.com/watch?v=jfKfPfyJRdk", "_blank");
+}
+
+function openSpotify() {
+  audio.pause();
+  window.open("https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6", "_blank");
+}
+
+// TIMER
+let interval;
+let time = 1500;
+
+function updateDisplay() {
+  let m = Math.floor(time / 60);
+  let s = time % 60;
+  document.getElementById("timer").innerText =
+    `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+function startTimer() {
+  const focus = document.getElementById("focusTime").value * 60;
+  time = focus;
+
+  clearInterval(interval);
+  interval = setInterval(() => {
+    if (time > 0) {
+      time--;
       updateDisplay();
     }
+  }, 1000);
+}
 
-    updateDisplay();
-  </script>
+function pauseTimer() {
+  clearInterval(interval);
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  time = document.getElementById("focusTime").value * 60;
+  updateDisplay();
+}
+
+updateDisplay();
+</script>
 
 </body>
 </html>

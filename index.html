@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focus Music</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
@@ -15,11 +16,13 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
 .container {
-  width: 350px;
+  width: min(100%, 350px);
   text-align: center;
 }
 
@@ -114,7 +117,7 @@ select, input {
 <button onclick="resetTimer()">Reset</button>
 
 <div class="section">
-<label>Playlist</label>
+<label for="playlist">Playlist</label>
 <select id="playlist" onchange="changePlaylist()">
 <option value="lofi">Lo-fi</option>
 <option value="ambient">Ambient</option>
@@ -123,21 +126,21 @@ select, input {
 </div>
 
 <div class="section">
-<label>Custom Audio</label>
-<input type="file" accept="audio/*" onchange="loadCustomAudio(event)">
+<label for="customAudio">Custom Audio</label>
+<input id="customAudio" type="file" accept="audio/*" onchange="loadCustomAudio(event)">
 </div>
 
 <div class="section">
-<label>Volume</label>
-<input type="range" min="0" max="1" step="0.01" onchange="setVolume(this.value)">
+<label for="volume">Volume</label>
+<input id="volume" type="range" value="1" min="0" max="1" step="0.01" onchange="setVolume(this.value)">
 </div>
 
 <div class="section">
-<label>Focus Time (minutes)</label>
-<input type="number" id="focusTime" value="25">
+<label for="focusTime">Focus Time (minutes)</label>
+<input type="number" id="focusTime" min="1" max="180" value="25">
 
-<label>Break Time (minutes)</label>
-<input type="number" id="breakTime" value="5">
+<label for="breakTime">Break Time (minutes)</label>
+<input type="number" id="breakTime" min="1" max="60" value="5">
 </div>
 
 <div class="section">
@@ -173,12 +176,14 @@ const playlists = {
 let currentList = playlists.lofi;
 let currentTrack = 0;
 let isPlaying = false;
+audio.addEventListener("play", () => { isPlaying = true; });
+audio.addEventListener("pause", () => { isPlaying = false; });
+audio.addEventListener("ended", () => { isPlaying = false; });
 
 function playPause() {
   if (!isPlaying) {
-    audio.src = currentList[currentTrack];
-    audio.play();
-    isPlaying = true;
+    if (!audio.getAttribute("src")) audio.src = currentList[currentTrack];
+    audio.play().catch(() => { isPlaying = false; });
   } else {
     audio.pause();
     isPlaying = false;
@@ -211,12 +216,12 @@ function setVolume(val) {
 // External integrations (safe)
 function openYouTube() {
   audio.pause();
-  window.open("https://www.youtube.com/watch?v=jfKfPfyJRdk", "_blank");
+  window.open("https://www.youtube.com/watch?v=jfKfPfyJRdk", "_blank", "noopener,noreferrer");
 }
 
 function openSpotify() {
   audio.pause();
-  window.open("https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6", "_blank");
+  window.open("https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6", "_blank", "noopener,noreferrer");
 }
 
 // TIMER
@@ -231,8 +236,9 @@ function updateDisplay() {
 }
 
 function startTimer() {
-  const focus = document.getElementById("focusTime").value * 60;
-  time = focus;
+  const focus = Math.min(180, Math.max(1, Number(document.getElementById("focusTime").value) || 25)) * 60;
+  if (!Number.isFinite(time) || time <= 0) time = focus;
+  updateDisplay();
 
   clearInterval(interval);
   interval = setInterval(() => {
@@ -240,6 +246,7 @@ function startTimer() {
       time--;
       updateDisplay();
     }
+    if (time <= 0) clearInterval(interval);
   }, 1000);
 }
 

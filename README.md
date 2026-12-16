@@ -1,6 +1,6 @@
 # Songs
 
-A personal music-related project. The existing implementation is pending review.
+A static focus timer with optional local audio playback and external audio links. Open index.html in a browser. Start, pause and reset the focus timer; when a phase ends, start the next phase manually. Browser-based CI checks validate the timer without contacting third-party audio services. Audio rights and external source availability remain unverified.
 
 ## Proposed direction
 

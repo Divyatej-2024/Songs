@@ -68,6 +68,7 @@ button:hover {
 }
 
 select, input {
+  box-sizing: border-box;
   width: 100%;
   margin-top: 8px;
   padding: 8px;
@@ -109,7 +110,9 @@ select, input {
 <div class="card">
 
 <button class="big-btn" onclick="playPause()">Play / Pause</button>
+<p id="audio-status" role="status">Not playing</p>
 
+<p id="timer-phase" role="status">Focus</p>
 <div class="timer" id="timer">25:00</div>
 
 <button onclick="startTimer()">Start</button>
@@ -176,14 +179,20 @@ const playlists = {
 let currentList = playlists.lofi;
 let currentTrack = 0;
 let isPlaying = false;
-audio.addEventListener("play", () => { isPlaying = true; });
-audio.addEventListener("pause", () => { isPlaying = false; });
+let customAudioUrl = null;
+function releaseCustomAudio() {
+  if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+  customAudioUrl = null;
+}
+function playAudio() { audio.play().catch(() => { isPlaying = false; document.getElementById('audio-status').textContent = 'Audio could not play. Choose a local audio file or try again.'; }); }
+audio.addEventListener("play", () => { isPlaying = true; document.getElementById("audio-status").textContent = "Playing"; });
+audio.addEventListener("pause", () => { isPlaying = false; document.getElementById("audio-status").textContent = "Paused"; });
 audio.addEventListener("ended", () => { isPlaying = false; });
 
 function playPause() {
   if (!isPlaying) {
     if (!audio.getAttribute("src")) audio.src = currentList[currentTrack];
-    audio.play().catch(() => { isPlaying = false; });
+    playAudio();
   } else {
     audio.pause();
     isPlaying = false;
@@ -227,39 +236,42 @@ function openSpotify() {
 // TIMER
 let interval;
 let time = 1500;
-
-function updateDisplay() {
-  let m = Math.floor(time / 60);
-  let s = time % 60;
-  document.getElementById("timer").innerText =
-    `${m}:${s < 10 ? "0" : ""}${s}`;
+let phase = "Focus";
+let started = false;
+function duration(id, fallback, max) {
+  const input = Number(document.getElementById(id).value);
+  return Math.round(Math.min(max, Math.max(1, Number.isFinite(input) && input > 0 ? input : fallback))) * 60;
 }
-
+function updateDisplay() {
+  document.getElementById("timer-phase").textContent = phase;
+  const seconds = time % 60;
+  document.getElementById("timer").textContent = Math.floor(time / 60) + ":" + String(seconds).padStart(2, "0");
+}
 function startTimer() {
-  const focus = Math.min(180, Math.max(1, Number(document.getElementById("focusTime").value) || 25)) * 60;
-  if (!Number.isFinite(time) || time <= 0) time = focus;
+  if (!started) {
+    time = duration("focusTime", 25, 180);
+    started = true;
+  }
   updateDisplay();
-
   clearInterval(interval);
   interval = setInterval(() => {
-    if (time > 0) {
-      time--;
-      updateDisplay();
+    time--;
+    if (time <= 0) {
+      phase = phase === "Focus" ? "Break" : "Focus";
+      time = phase === "Break" ? duration("breakTime", 5, 60) : duration("focusTime", 25, 180);
+      clearInterval(interval);
     }
-    if (time <= 0) clearInterval(interval);
+    updateDisplay();
   }, 1000);
 }
-
-function pauseTimer() {
-  clearInterval(interval);
-}
-
+function pauseTimer() { clearInterval(interval); }
 function resetTimer() {
   clearInterval(interval);
-  time = document.getElementById("focusTime").value * 60;
+  phase = "Focus";
+  started = false;
+  time = duration("focusTime", 25, 180);
   updateDisplay();
 }
-
 updateDisplay();
 </script>
 

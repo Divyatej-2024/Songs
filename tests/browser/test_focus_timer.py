@@ -16,3 +16,14 @@ def test_focus_timer_and_reset(page: Page):
     page.clock.run_for(1_000)
     page.get_by_role("button", name="Pause", exact=True).click()
     expect(page.locator("#timer")).to_have_text("1:59")
+
+
+def test_audio_failure_is_reported_without_uncaught_exception(page: Page):
+    page.add_init_script("HTMLMediaElement.prototype.play = function () { return Promise.reject(new Error('simulated unavailable audio')); };")
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:8080/") else route.abort())
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto("http://127.0.0.1:8080/")
+    page.get_by_role("button", name="Play / Pause").click()
+    expect(page.locator("#audio-status")).to_contain_text("Audio could not play")
+    assert errors == []

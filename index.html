@@ -97,6 +97,16 @@ select, input {
 .external-buttons button:hover {
   background: #3b82f6;
 }
+
+/* v2.0: accessible controls and responsive focus workspace */
+*, *::before, *::after { box-sizing: border-box; }
+.container { width: min(100%, 440px); }
+button { min-height: 44px; }
+:where(button, input, select, a):focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+.timer { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
 </style>
 </head>
 
